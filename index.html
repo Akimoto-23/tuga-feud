@@ -142,9 +142,11 @@ function localMatch(t,a){const x=norm(t);if(!x)return -1;const xs=' '+x+' ';let 
   const n=Math.max(x.length,y.length);if(n>=5&&lev(x,y)<=Math.floor(n/5))up(i,1,0)}));
  return b?b.i:-1}
 const jc=new Map();
-async function aiMatch(q,t){const k=q.q+'|'+norm(t);if(jc.has(k))return jc.get(k);let err;
- for(let a=0;a<2;a++){try{const r=await ai(`Jogo Family Feud. Pergunta: "${q.q}"\nQuadro (resposta: exemplos que contam):\n${q.a.map((x,i)=>`${i+1}. ${x.t}: ${(x.al||[]).slice(0,14).join(', ')}`).join('\n')}\nResposta do jogador (português ou inglês): "${t}"\nO jogo é por inquérito: aceita a resposta se tiver o MESMO SIGNIFICADO ou ideia de uma resposta do quadro, mesmo com palavras diferentes (ex.: "ver o futuro" = "Visão de futuro"; "cão" conta para "Animal"). Na dúvida, aceita. Se couber em mais do que uma, escolhe a mais específica. Só JSON {"i":número ou 0}`,{quick:true});
-  let v=(r.i|0)-1;if(v>=q.a.length)v=-1;jc.set(k,v);return v}catch(x){err=x}}
+async function aiMatch(q,t){const k=q.q+'|'+norm(t);if(jc.has(k))return jc.get(k);
+ if((String(t).match(/\p{L}/gu)||[]).length<2)return -1;   // "1", "2", "?" ou uma só letra nunca contam como resposta
+ let err;
+ for(let a=0;a<2;a++){try{const r=await ai(`Jogo Family Feud. Pergunta: "${q.q}"\nRespostas do quadro (nome — exemplos que contam):\n${q.a.map(x=>`• ${x.t} — ${(x.al||[]).slice(0,14).join(', ')}`).join('\n')}\nResposta do jogador (português ou inglês): "${t}"\nO jogo é por inquérito: aceita a resposta se tiver o MESMO SIGNIFICADO ou ideia de uma resposta do quadro, mesmo com palavras diferentes (ex.: "ver o futuro" = "Visão de futuro"; "cão" conta para "Animal"). Números ou símbolos sozinhos NÃO contam: "1" ou "2" não escolhem nenhuma resposta, o jogador tem de dizer o conteúdo. Na dúvida, aceita se for plausível. Se couber em mais do que uma, escolhe a mais específica. Responde só JSON {"resposta":"<nome exato da resposta do quadro>"} ou {"resposta":null}`,{quick:true});
+  const nm=r.resposta==null?'':norm(String(r.resposta));const v=nm?q.a.findIndex(x=>norm(x.t)==nm):-1;jc.set(k,v);return v}catch(x){err=x}}
  throw err}
 async function judge(t){const l=localMatch(t,G.q.a);if(l>=0)return l;try{return await aiMatch(G.q,t)}catch(x){return -2}}
 /* ---------- estado e rede ---------- */

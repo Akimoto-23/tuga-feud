@@ -1,6 +1,6 @@
 {
   "name": "tuga-feud",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Tuga Feud - jogo estilo Family Feud",
   "main": "main.js",
   "scripts": {
