@@ -1,5 +1,0 @@
-# os .bat têm de manter finais de linha do Windows (CRLF), senão podem falhar
-*.bat text eol=crlf
-*.cmd text eol=crlf
-*.ico binary
-*.png binary
