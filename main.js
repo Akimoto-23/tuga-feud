@@ -9,7 +9,8 @@ ipcMain.handle('set', (_, k, v) => { fs.writeFileSync(F(k), JSON.stringify(v)); 
 
 async function post(url, opt) {
   const r = await fetch(url, opt);
-  if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; e.retry = parseFloat(r.headers.get('retry-after')) || 0; throw e; }
+  if (!r.ok) { let b = ''; try { const j = await r.json(); b = (j.error && j.error.message) || JSON.stringify(j); } catch (x) {}
+    const e = new Error('HTTP ' + r.status + (b ? ': ' + String(b).slice(0, 200) : '')); e.status = r.status; e.retry = parseFloat(r.headers.get('retry-after')) || 0; throw e; }
   return r.json();
 }
 // IA de texto: Groq primeiro, Gemini como reserva. Em 429 passa logo ao seguinte.
@@ -18,8 +19,9 @@ ipcMain.handle('ai', async (_, prompt, o = {}) => {
   const gm = s.groqModel || 'openai/gpt-oss-120b';
   if (s.groq) tries.push(async () => (await post('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.groq },
-    body: JSON.stringify({ model: gm, temperature: quick ? 0.1 : 0.7, response_format: { type: 'json_object' },
-      ...(/gpt-oss/.test(gm) ? { reasoning_effort: quick ? 'low' : 'medium' } : {}),
+    body: JSON.stringify({ model: gm, temperature: quick ? 0.1 : 0.7,
+      ...(quick ? { response_format: { type: 'json_object' } } : {}),   // respostas longas sem modo JSON (falhava com 400 quando o JSON ficava cortado)
+      ...(/gpt-oss/.test(gm) ? { reasoning_effort: 'low' } : {}),
       messages: [{ role: 'user', content: prompt }] })
   })).choices[0].message.content);
   if (s.gemini) tries.push(async () => (await post(

@@ -100,13 +100,13 @@ const sim=(a,b)=>{const A=toks(a),B=toks(b);let i=0;A.forEach(w=>B.has(w)&&i++);
 function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]}
 let pool={},used=[],gening={};
 const saveStore=()=>{api.set('pool',pool);api.set('used',used.slice(-3000))};
-async function ai(p,o){const r=await api.ai(p,o);if(!r.ok)throw new Error(r.err);return JSON.parse(r.text.replace(/```json|```/g,'').trim())}
+async function ai(p,o){const r=await api.ai(p,o);if(!r.ok)throw new Error(r.err);const t=r.text.replace(/```json|```/g,''),a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('a IA não devolveu JSON');return JSON.parse(t.slice(a,b+1))}
 const TIP={'Anime':'personagens, técnicas, vilões, animes e cenas famosos que um fã casual conhece','Marvel':'heróis, vilões, poderes, filmes e momentos famosos que qualquer pessoa que viu os filmes conhece','One Piece':'personagens, frutas, piratas, momentos e comida/aventura da série que um fã casual conhece','Cultura Geral':'temas do dia a dia e conhecimento comum (comida, casa, trabalho, viagens, animais, desporto, música, escola)'};
-const aiErr=x=>/429/.test(x.message)?'A IA atingiu o limite de pedidos (HTTP 429). Espera cerca de 1 minuto e carrega em "Tentar de novo". Se repetir, muda de modelo ou junta uma 2.ª chave nas definições.':'Falhou a IA: '+x.message;
+const aiErr=x=>/HTTP 429/.test(x.message)?'A IA atingiu o limite de pedidos (HTTP 429). Espera cerca de 1 minuto e carrega em "Tentar de novo". Se repetir, muda de modelo ou junta uma 2.ª chave nas definições.':'Falhou a IA: '+x.message;
 let fq=Promise.resolve();
 function fill(cat){if(gening[cat])return gening[cat];const p=fq.then(()=>fill1(cat));fq=p.catch(()=>{});return gening[cat]=p.finally(()=>{gening[cat]=0})}
 async function fill1(cat){
- try{const r=await ai(`Cria 8 perguntas para o Family Feud (português de Portugal). Tema: ${cat} (${TIP[cat]||'conhecimento popular sobre '+cat}).
+ try{const r=await ai(`Cria 5 perguntas para o Family Feud (português de Portugal). Tema: ${cat} (${TIP[cat]||'conhecimento popular sobre '+cat}).
 COMO SÃO AS PERGUNTAS DO FAMILY FEUD VERDADEIRO:
 - Não é trivia! Ninguém pergunta o "certo": pergunta-se o que a MAIORIA das pessoas diria num inquérito a 100 pessoas.
 - Quase todas começam por "Diz algo que...", "Diz um/uma...", "Diz uma razão para...", "Diz um sítio onde...". São curtas, do dia a dia, divertidas e fáceis de imaginar; as respostas ocorrem em poucos segundos.
@@ -116,7 +116,7 @@ COMO SÃO AS PERGUNTAS DO FAMILY FEUD VERDADEIRO:
 RESPOSTAS:
 - 5 a 7 respostas curtas (1 a 3 palavras), da mais popular à menos popular. A 1.ª vale 30 a 50 pontos e os pontos descem bastante; a soma é cerca de 100 (ex.: 42, 24, 16, 10, 5, 3).
 - Se a pergunta pede nomes (heróis, animes, países...), as respostas são esses nomes. Se é do dia a dia, usa respostas gerais (ex.: "Animal" cobre cão e gato).
-- Em "al" mete 8 a 15 exemplos e sinónimos que contam para essa resposta, em português E em inglês.
+- Em "al" mete 6 a 10 exemplos e sinónimos que contam para essa resposta, em português E em inglês.
 - Cada resposta tem de responder DIRETAMENTE à pergunta e ser algo que muita gente diria; confirma isso.
 - Perguntas originais, diferentes entre si e destas: ${used.slice(-40).join(' | ')||'(nenhuma)'}. Semente ${Math.random()}.
 Só JSON: {"qs":[{"q":"","a":[{"t":"","p":0,"al":[""]}]}]}`);
