@@ -1,0 +1,30 @@
+{
+  "name": "tuga-feud",
+  "version": "1.0.0",
+  "description": "Tuga Feud - jogo estilo Family Feud",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.4",
+    "msedge-tts": "latest"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "pt.tugafeud.app",
+    "productName": "Tuga Feud",
+    "win": {
+      "target": "portable",
+      "icon": "icon.ico"
+    },
+    "portable": {
+      "artifactName": "TugaFeud.exe"
+    }
+  },
+  "updateRepo": "Akimoto-23/tuga-feud"
+}

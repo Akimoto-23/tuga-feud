@@ -1,0 +1,17 @@
+TUGA FEUD - como correr (sem ficheiros .bat)
+
+1. Instala o Node.js (versao LTS) de https://nodejs.org
+2. Abre uma janela de terminal (PowerShell) dentro desta pasta.
+3. Corre, por ordem:
+     npm install
+     node node_modules/electron/install.js
+     npm start
+
+Para criar o .exe:  npm run dist   (fica na pasta dist)
+Chaves da IA (Groq/Gemini): botao da engrenagem dentro do jogo.
+
+PUBLICAR UMA ATUALIZACAO (para o jogo avisar os amigos)
+1. No package.json: poe o teu repositorio publico em "updateRepo" (ex.: "teunome/tuga-feud") e sobe o numero de "version" (ex.: 1.0.1).
+2. Cria o .exe com criar-exe.bat (fica em dist\TugaFeud.exe).
+3. No GitHub: Releases -> Draft a new release -> tag v1.0.1 (igual a version) -> anexa o TugaFeud.exe -> Publish release.
+4. Quem abrir o jogo recebe o aviso "Nova versao disponivel" e clica em Atualizar.

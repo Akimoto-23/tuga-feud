@@ -1,0 +1,338 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Tuga Feud</title>
+<script src="node_modules/peerjs/dist/peerjs.min.js"></script>
+<style>
+:root{--g:#ffc400;--r:#e5252a}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:16px 'Segoe UI',system-ui,Arial,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,#2f6bff,#0a2290 45%,#030c3d) fixed}
+#app{max-width:940px;margin:0 auto;padding:14px 16px 48px}
+h2{font:26px Impact,'Segoe UI',sans-serif;letter-spacing:.05em;margin:8px 0 14px;text-align:center}
+.logo{display:block;margin:4px auto 16px;width:max-content;max-width:100%;padding:4px 30px;border:4px solid #fff;border-radius:50px;background:radial-gradient(#ff3d3d,#b30d12);font:34px Impact,sans-serif;letter-spacing:.07em;text-shadow:0 2px 0 #700;box-shadow:0 0 0 4px var(--g),0 8px 22px #0007}
+.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:18px;margin:14px 0}
+input,select{font:inherit;border-radius:10px;border:2px solid transparent;padding:11px 14px;background:#fff;color:#10163a;min-width:0}input:focus,select:focus{outline:none;border-color:var(--g)}
+button{font:inherit;font-weight:700;border-radius:10px;border:0;padding:11px 18px;background:linear-gradient(#ffd83a,#f0a800);color:#2a1a00;cursor:pointer;transition:transform .1s}button:hover{transform:translateY(-1px)}button:disabled{opacity:.4;cursor:default}input[type=range]{padding:0;background:none;accent-color:#ffc400;width:100%;margin:4px 0 10px}
+button.big{font-size:20px;padding:14px 22px;width:100%;letter-spacing:.04em}button.b2,button.s{background:rgba(255,255,255,.16);color:#fff}button.s{padding:3px 9px;font-size:13px}
+button.link{background:none;color:#cfe0ff;text-decoration:underline;padding:6px;font-weight:400}
+button.buzz{width:170px;height:170px;border-radius:50%;font:30px Impact;letter-spacing:.06em;color:#fff;background:radial-gradient(circle at 35% 30%,#ff7b7b,#e5252a 55%,#8e0b10);border:6px solid #fff;box-shadow:0 10px 0 #6d0a0e,0 18px 30px #0008}button.buzz:active{transform:translateY(6px);box-shadow:0 4px 0 #6d0a0e}
+#upd{position:fixed;top:0;left:0;right:0;z-index:6;background:#ffc400;color:#2a1a00;padding:10px 70px 10px 14px;text-align:center;font-weight:700;display:none}#upd button{background:#06196b;color:#fff;margin-left:8px;padding:6px 14px}
+#gear{position:fixed;top:10px;right:12px;z-index:7;padding:6px 12px;font-size:20px;background:rgba(255,255,255,.16);color:#fff}
+#set{position:fixed;inset:0;background:#000b;z-index:8;display:none;align-items:center;justify-content:center;overflow:auto}#set .card{background:#0a2290;max-width:560px;width:94%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.row>input{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}.two>div{display:flex;flex-direction:column;gap:10px}.hint{font-size:13px;opacity:.7;text-align:center}
+label.f{font-size:14px;opacity:.8}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.t{border-radius:16px;padding:12px;text-align:center;background:rgba(0,0,0,.25)}.t.on{background:linear-gradient(#ffd83a,#e8a000);color:#2a1a00;box-shadow:0 0 22px #ffc40088}
+.t .n{font-weight:700;font-size:17px}.t .sc{font:40px Impact,sans-serif}.pl{font-size:14px;margin-top:4px}
+.codebar{display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}.codebar b{font:38px Impact,sans-serif;letter-spacing:.2em;color:var(--g)}
+.sec{margin:18px 0 6px;font-weight:700;opacity:.85}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);cursor:pointer;border:2px solid transparent}.chip.on{background:rgba(255,196,0,.22);border-color:var(--g)}.chip input{display:none}
+.q{background:#fff;color:#0a2a8a;border-radius:16px;padding:14px 18px;text-align:center;font:24px Impact,'Segoe UI',sans-serif;margin:14px 0;box-shadow:0 6px 18px #0005}
+.bank{font:32px Impact;color:var(--g)}
+.board{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,1fr);gap:10px;background:#020d44;border:4px solid var(--g);border-radius:18px;padding:12px}
+.sl{height:56px;border-radius:10px;background:linear-gradient(#2a66ff,#0b3fd0);display:flex;align-items:center;justify-content:center;font:26px Impact;overflow:hidden;border:2px solid #ffffff55}.sl.o{background:#08123d;border-color:#ffffff14}
+.sl span{background:#06196b;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+.sl.on{justify-content:space-between;padding:0 12px;background:linear-gradient(#ffd83a,#e29a00);color:#2a1a00;font:700 19px 'Segoe UI';animation:fl .5s}.sl.on i{font:22px Impact;background:#2a1a00;color:var(--g);border-radius:8px;padding:0 9px}
+@keyframes fl{from{transform:rotateX(90deg)}to{transform:none}}
+.x{display:flex;gap:10px;justify-content:center;margin:10px;font:50px Impact;color:#ffffff30;min-height:56px}.x b{color:#fff;background:var(--r);border-radius:10px;padding:0 14px}
+.msg{display:block;text-align:center;font-size:17px;margin:12px 0;padding:9px 16px;border-radius:999px;background:rgba(0,0,0,.28);color:#ffe27a}.msg:empty{display:none}
+.wait{text-align:center;padding:12px;opacity:.85}
+.turn{text-align:center;font-weight:700;font-size:18px;color:#2a1a00;background:var(--g);border-radius:10px;padding:8px;margin-top:10px}
+.cd{font:54px Impact;text-align:center;color:var(--g)}.cd.lo{color:#ff5a5a}
+.fm input{width:100%}
+.fg{display:grid;gap:8px;align-items:stretch}.fg>div{background:rgba(0,0,0,.3);border-radius:10px;padding:8px;min-height:44px;text-align:center;display:flex;align-items:center;justify-content:center}
+.fg .h{background:none;font-weight:700}.fg .p{background:var(--g);color:#2a1a00;font:22px Impact}.fg .z{background:var(--r);color:#fff}.fg .cur{animation:pl .6s infinite alternate}@keyframes pl{to{box-shadow:0 0 16px var(--g)}}
+#bx{position:fixed;inset:0;display:none;align-items:center;justify-content:center;gap:2vw;font:34vw Impact,sans-serif;line-height:1;color:var(--r);-webkit-text-stroke:1.2vw #fff;background:#0007;pointer-events:none;z-index:9}#bx.on{display:flex;animation:pop 1.5s forwards}
+@keyframes pop{0%{transform:scale(.2);opacity:0}15%{transform:scale(1.1);opacity:1}80%{opacity:1}100%{transform:scale(1);opacity:0}}
+#err{position:fixed;left:10px;right:10px;bottom:10px;background:#b00020;border-radius:10px;padding:10px 14px;z-index:10;display:none;font-size:14px}
+@media(max-width:620px){.board{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}.two,.teams{grid-template-columns:1fr}}
+</style></head><body><div id="bx"></div><div id="upd"></div><div id="err"></div><button id="gear" data-a="cfg" title="Definições">⚙</button>
+<div id="set"><div class="card"><h2>Definições</h2>
+<div class="sec" style="margin-top:0">Voz (neste PC)</div>
+<label><input type="checkbox" id="tts"> Apresentador a falar (perguntas e respostas)</label><br>
+<label><input type="checkbox" id="stt"> Responder por voz (botão 🎤)</label>
+<div class="sec">Voz do apresentador</div>
+<div class="row" style="margin-top:0"><select id="vsel" style="flex:1"></select><button class="b2" data-a="vtest">Testar voz</button></div>
+<div class="hint" style="text-align:left;margin-top:4px">As vozes "Online" precisam de internet. Mais vozes locais: Definições do Windows → Hora e idioma → Voz.</div>
+<label class="f">Volume da voz <b id="vv"></b></label><input type="range" id="vvol" min="0" max="100">
+<label class="f">Volume dos efeitos sonoros <b id="vs2"></b></label><input type="range" id="vsfx" min="0" max="100">
+<div class="sec">IA grátis (só o anfitrião precisa)</div>
+<div class="row" style="margin-top:0"><input id="k1" placeholder="Chave Groq (gsk_...)" type="password"><input id="m1" placeholder="Modelo Groq (ex.: openai/gpt-oss-120b)"></div>
+<div class="row"><input id="k2" placeholder="Chave Gemini (opcional)" type="password"><input id="m2" placeholder="Modelo Gemini (opcional)"></div>
+<div class="row"><button data-a="sv">Guardar</button><button class="b2" data-a="test">Testar IA</button><button class="b2" data-a="updchk">Atualizações</button><button class="b2" data-a="closecfg">Fechar</button></div><div class="msg" id="sm2"></div></div></div>
+<div id="app"><div class="logo">TUGA FEUD</div>
+<div class="card" id="setup"><label class="f">O teu nome</label><div class="row" style="margin-top:6px"><input id="nm" placeholder="Ex.: Aki" maxlength="16"></div>
+<div class="two"><div><button class="big" data-a="new">Criar sala</button><div class="hint">Tu serás o anfitrião</div></div><div><input id="cd" placeholder="Código da sala" maxlength="6" style="text-transform:uppercase;text-align:center"><button class="big b2" data-a="join">Entrar</button></div></div>
+<div class="msg" id="sm"></div></div></div>
+<script>
+const $=s=>document.querySelector(s),e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BASE=['Anime','Marvel','One Piece','Cultura Geral'],ST={tts:true,stt:false,voice:'',vol:1,sfx:1},pend={};let CATS=[...BASE],CUSTOM=[];
+let host=false,me='',G=null,V=null,code='',peer=null,conns=[],hc=null,revT=null,pv=null,lastX=0,recv=0,turnKey='',typedSent=false,mic=null;
+let lastJ='';
+const canAns=n=>n==me||(host&&V&&(V.local||[]).includes(n));
+api.get('settings').then(s=>{if(s){ST.tts=s.tts!==false;ST.stt=!!s.stt;ST.voice=s.voice||'';ST.vol=s.vol??1;ST.sfx=s.sfx??1}});
+async function loadCats(){CUSTOM=(await api.get('cats'))||[];CATS=[...BASE,...CUSTOM.map(c=>c.n)];CUSTOM.forEach(c=>TIP[c.n]=c.tip||('perguntas sobre '+c.n))}
+function toast(m){const b=$('#err');b.textContent='Erro: '+m;b.style.display='block';setTimeout(()=>b.style.display='none',9000)}
+addEventListener('error',ev=>toast(ev.message));addEventListener('unhandledrejection',ev=>toast(ev.reason&&ev.reason.message||ev.reason));
+/* ---------- sons e voz do apresentador ---------- */
+const AC=new(window.AudioContext||window.webkitAudioContext)();
+function tone(f,t,d,ty='square',v=.15){const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v*ST.sfx,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d)}
+const SFX={ding(){[880,1320,1760].forEach((f,i)=>tone(f,i*.08,.6,'triangle',.25))},x(){tone(120,0,1,'sawtooth',.3);tone(113,0,1,'square',.18)},buzz(){tone(520,0,.2,'square',.14)},tick(){tone(900,0,.08,'triangle',.15)},
+fan(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.35,'triangle',.25))},roll(){for(let i=0;i<18;i++)tone(110+Math.random()*40,i*.065,.07,'square',.1+i*.006)},cash(){[1568,2093].forEach((f,i)=>tone(f,i*.1,.5,'sine',.25))}};
+const pick=a=>a[Math.random()*a.length|0],LX=['Ohhh, que pena! Strike!','Não, não, não! Strike!','Ai ai ai... Strike!'],LS=['A sondagem diz...','Mostra-me...','No quadro está...'];
+const edgeCache=new Map();let aq=[],au=null,ab=0,agen=0,edgeErrAt=0;
+async function edgeUrl(k,t,v){if(edgeCache.has(k))return edgeCache.get(k);const r=await api.tts(t,v);if(!r.ok)throw new Error(r.err);const u=URL.createObjectURL(new Blob([r.buf],{type:'audio/webm'}));edgeCache.set(k,u);if(edgeCache.size>60){const f=edgeCache.keys().next().value;URL.revokeObjectURL(edgeCache.get(f));edgeCache.delete(f)}return u}
+function aStop(){agen++;aq=[];ab=0;if(au){au.onended=au.onerror=null;au.pause();au=null}}
+function aPlay(){if(au||ab||!aq.length)return;ab=1;const it=aq.shift();it.p.then(u=>{if(it.g!=agen)return;ab=0;if(!u)return aPlay();au=new Audio(u);au.volume=ST.vol;au.onended=au.onerror=()=>{au=null;aPlay()};au.play().catch(()=>{au=null;aPlay()})})}
+function sys(t,o){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t),all=speechSynthesis.getVoices(),vs=all.filter(v=>/^pt/i.test(v.lang));
+ u.voice=(ST.voice&&all.find(v=>v.name==ST.voice))||vs.find(v=>/duarte|daniel|ant[oó]nio|tiago|male|masc/i.test(v.name))||vs.find(v=>/pt[-_]PT/i.test(v.lang))||vs[0]||null;u.lang=u.voice?u.voice.lang:'pt-PT';u.pitch=.8;u.rate=1.08;u.volume=ST.vol;speechSynthesis.speak(u)}
+function sp(t,o={}){if((!ST.tts&&!o.force)||!t)return;t=String(t).replace(/[^\p{L}\p{N}\s.,!?%-]/gu,' ');
+ if(!o.q){aStop();if(window.speechSynthesis)speechSynthesis.cancel()}
+ if(ST.voice.startsWith('edge:')){const v=ST.voice.slice(5);aq.push({g:agen,p:edgeUrl(v+'|'+t,t,v).catch(x=>{if(Date.now()-edgeErrAt>30000){edgeErrAt=Date.now();toast('Voz online: '+x.message)}return null})});aPlay();return}
+ sys(t,o)}
+const EDGE=[['pt-PT-DuarteNeural','Duarte · pt-PT · masculina'],['pt-PT-RaquelNeural','Raquel · pt-PT · feminina'],['pt-PT-FernandaNeural','Fernanda · pt-PT · feminina'],['pt-BR-AntonioNeural','António · pt-BR · masculina'],['pt-BR-FranciscaNeural','Francisca · pt-BR · feminina']];
+function fillVoices(){const sel=$('#vsel');if(!sel)return;const vs=window.speechSynthesis?speechSynthesis.getVoices().slice().sort((a,b)=>(/^pt/i.test(b.lang)-/^pt/i.test(a.lang))||a.lang.localeCompare(b.lang)||a.name.localeCompare(b.name)):[];
+ sel.innerHTML='<option value="">Automática (melhor voz portuguesa do Windows)</option><optgroup label="Online (Microsoft Edge) · precisa de internet">'+EDGE.map(([v,n])=>`<option value="edge:${v}">${n}</option>`).join('')+'</optgroup><optgroup label="Vozes instaladas no Windows">'+vs.map(v=>`<option value="${e(v.name)}">${e(v.name)} · ${e(v.lang)}</option>`).join('')+'</optgroup>';sel.value=ST.voice}
+const lab=()=>{$('#vv').textContent=Math.round(ST.vol*100)+'%';$('#vs2').textContent=Math.round(ST.sfx*100)+'%'};
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=fillVoices;
+if(window.speechSynthesis)speechSynthesis.getVoices();
+/* ---------- perguntas: reserva local + dedupe ---------- */
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(o|a|os|as|um|uma|the) /,'');
+const toks=s=>new Set(norm(s).split(' ').filter(w=>w.length>2));
+const sim=(a,b)=>{const A=toks(a),B=toks(b);let i=0;A.forEach(w=>B.has(w)&&i++);return i/(A.size+B.size-i||1)};
+function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]}
+let pool={},used=[],gening={};
+const saveStore=()=>{api.set('pool',pool);api.set('used',used.slice(-3000))};
+async function ai(p,o){const r=await api.ai(p,o);if(!r.ok)throw new Error(r.err);return JSON.parse(r.text.replace(/```json|```/g,'').trim())}
+const TIP={'Anime':'personagens, técnicas, vilões, animes e cenas famosos que um fã casual conhece','Marvel':'heróis, vilões, poderes, filmes e momentos famosos que qualquer pessoa que viu os filmes conhece','One Piece':'personagens, frutas, piratas, momentos e comida/aventura da série que um fã casual conhece','Cultura Geral':'temas do dia a dia e conhecimento comum (comida, casa, trabalho, viagens, animais, desporto, música, escola)'};
+const aiErr=x=>/429/.test(x.message)?'A IA atingiu o limite de pedidos (HTTP 429). Espera cerca de 1 minuto e carrega em "Tentar de novo". Se repetir, muda de modelo ou junta uma 2.ª chave nas definições.':'Falhou a IA: '+x.message;
+let fq=Promise.resolve();
+function fill(cat){if(gening[cat])return gening[cat];const p=fq.then(()=>fill1(cat));fq=p.catch(()=>{});return gening[cat]=p.finally(()=>{gening[cat]=0})}
+async function fill1(cat){
+ try{const r=await ai(`Cria 8 perguntas para o Family Feud (português de Portugal). Tema: ${cat} (${TIP[cat]||'conhecimento popular sobre '+cat}).
+COMO SÃO AS PERGUNTAS DO FAMILY FEUD VERDADEIRO:
+- Não é trivia! Ninguém pergunta o "certo": pergunta-se o que a MAIORIA das pessoas diria num inquérito a 100 pessoas.
+- Quase todas começam por "Diz algo que...", "Diz um/uma...", "Diz uma razão para...", "Diz um sítio onde...". São curtas, do dia a dia, divertidas e fáceis de imaginar; as respostas ocorrem em poucos segundos.
+- Exemplos do estilo: "Diz algo que as pessoas fazem logo ao acordar" (Ir à casa de banho, Café, Desligar o despertador, Lavar os dentes, Ver o telemóvel); "Diz algo que levas para a praia" (Toalha, Protetor solar, Chapéu de sol, Água); "Diz uma razão para chegares atrasado ao trabalho" (Trânsito, Adormeci, Despertador não tocou); "Diz um animal de estimação"; "Diz algo que as crianças pedem antes de dormir".
+- Nos temas de fãs (Anime, Marvel, One Piece, etc.) usa o mesmo estilo e só factos que um fã casual conhece: "Diz um herói da Marvel", "Diz um vilão da Marvel", "Diz um superpoder que gostarias de ter", "Diz um anime que toda a gente conhece", "Diz algo que um fã de anime faz", "Diz um membro do bando do Luffy", "Diz uma comida de que o Luffy gosta".
+- PROIBIDO misturar o tema com situações inventadas ou forçadas (mau exemplo: "Diz um poder do Pantera Negra que seria útil em casa"). Se não parece uma pergunta que a TV faria, não a faças.
+RESPOSTAS:
+- 5 a 7 respostas curtas (1 a 3 palavras), da mais popular à menos popular. A 1.ª vale 30 a 50 pontos e os pontos descem bastante; a soma é cerca de 100 (ex.: 42, 24, 16, 10, 5, 3).
+- Se a pergunta pede nomes (heróis, animes, países...), as respostas são esses nomes. Se é do dia a dia, usa respostas gerais (ex.: "Animal" cobre cão e gato).
+- Em "al" mete 8 a 15 exemplos e sinónimos que contam para essa resposta, em português E em inglês.
+- Cada resposta tem de responder DIRETAMENTE à pergunta e ser algo que muita gente diria; confirma isso.
+- Perguntas originais, diferentes entre si e destas: ${used.slice(-40).join(' | ')||'(nenhuma)'}. Semente ${Math.random()}.
+Só JSON: {"qs":[{"q":"","a":[{"t":"","p":0,"al":[""]}]}]}`);
+  pool[cat]=pool[cat]||[];for(const x of r.qs||[]){if(!x||!x.q||!Array.isArray(x.a)||x.a.length<5)continue;if(used.some(u=>sim(u,x.q)>=.6)||pool[cat].some(p=>sim(p.q,x.q)>=.6))continue;
+   const seen=new Set(),a=x.a.filter(y=>y&&y.t&&!seen.has(norm(y.t))&&seen.add(norm(y.t))).slice(0,8).map(y=>({t:String(y.t),p:+y.p||1,al:(y.al||[]).map(String),r:0})).sort((a,b)=>b.p-a.p);if(a.length>=5)pool[cat].push({q:String(x.q),a})}}
+ catch(x){window.lastErr=x.message}finally{saveStore();if(G&&G.ph=='lobby')draw()}}
+async function takeQ(c){if(!(pool[c]||[]).length)await fill(c);let k=c,q=(pool[k]||[]).shift();
+ if(!q&&G){k=(G.cats||[]).find(x=>(pool[x]||[]).length);if(k)q=pool[k].shift()}
+ if(!q)throw new Error(window.lastErr||'sem perguntas');q.cat=k;used.push(q.q);if((pool[k]||[]).length<6)fill(k);saveStore();return q}
+/* ---------- validação: local (mais específica primeiro) e IA só se falhar ---------- */
+function localMatch(t,a){const x=norm(t);if(!x)return -1;const xs=' '+x+' ';let b=null;
+ const up=(i,sc,pos)=>{if(!b||sc>b.sc||(sc==b.sc&&(pos<b.pos||(pos==b.pos&&i<b.i))))b={i,sc,pos}};
+ a.forEach((o,i)=>[o.t,...(o.al||[])].forEach(c=>{const y=norm(c);if(!y)return;
+  if(x==y)return up(i,4,0);const ys=' '+y+' ',p=xs.indexOf(ys);
+  if(p>=0&&y.length>=3)return up(i,3,p);
+  if(x.length>=4&&ys.includes(xs))return up(i,2,0);
+  const n=Math.max(x.length,y.length);if(n>=5&&lev(x,y)<=Math.floor(n/5))up(i,1,0)}));
+ return b?b.i:-1}
+const jc=new Map();
+async function aiMatch(q,t){const k=q.q+'|'+norm(t);if(jc.has(k))return jc.get(k);let err;
+ for(let a=0;a<2;a++){try{const r=await ai(`Jogo Family Feud. Pergunta: "${q.q}"\nQuadro (resposta: exemplos que contam):\n${q.a.map((x,i)=>`${i+1}. ${x.t}: ${(x.al||[]).slice(0,14).join(', ')}`).join('\n')}\nResposta do jogador (português ou inglês): "${t}"\nO jogo é por inquérito: aceita a resposta se tiver o MESMO SIGNIFICADO ou ideia de uma resposta do quadro, mesmo com palavras diferentes (ex.: "ver o futuro" = "Visão de futuro"; "cão" conta para "Animal"). Na dúvida, aceita. Se couber em mais do que uma, escolhe a mais específica. Só JSON {"i":número ou 0}`,{quick:true});
+  let v=(r.i|0)-1;if(v>=q.a.length)v=-1;jc.set(k,v);return v}catch(x){err=x}}
+ throw err}
+async function judge(t){const l=localMatch(t,G.q.a);if(l>=0)return l;try{return await aiMatch(G.q,t)}catch(x){return -2}}
+/* ---------- estado e rede ---------- */
+function maskFm(g,name){const F=g.fm,end=g.ph=='end',pk=g.ph=='fmpick',blind=!end&&F.who.length>1&&name==F.who[1],hid=blind&&F.k==0&&!pk;
+ const v={t:F.t,who:F.who,k:hid?0:F.k,qi:hid?0:F.qi,need:F.need,st:F.st,rej:hid?null:F.rej,busy:F.busy,pick:F.pick,hid};
+ if(pk||hid){v.qs=[];v.res=[];return v}
+ v.qs=F.qs.map(q=>end?{q:q.q,top:q.a[0].t,tp:q.a[0].p}:{q:q.q});
+ v.res=F.res.map((r,pi)=>{if(blind&&pi==0)return null;const vis=i=>end||pi<F.k||(g.ph=='fmrev'&&pi==F.k&&F.st>=2*i+1);
+  return{n:r.n,a:Array.from({length:5},(_,i)=>r.a[i]===undefined?null:r.a[i]),p:Array.from({length:5},(_,i)=>r.p[i]!==undefined&&vis(i)?r.p[i]:null)}});
+ return v}
+function mask(g,name){const{fm,...rest}=g,v=JSON.parse(JSON.stringify(rest));delete v.dl;delete v.pn;delete v.judging;delete v.typed;
+ if(v.q)v.q.a=v.q.a.map(x=>x.r?{t:x.t,p:x.p,r:x.r}:{t:'',p:0,r:0});if(fm)v.fm=maskFm(g,name);return v}
+function snap(name){const v=mask(G,name),n=Date.now(),F=G.fm;v.rem=G.dl?{s:G.dl.s?G.dl.s-n:0,e:G.dl.e-n}:(G.ph=='fm'&&F&&F.dl&&!(v.fm&&v.fm.hid)?{s:0,e:F.dl-n}:null);v.judging=!!G.judging;v.typed=!!G.typed;
+ if(G.ph=='lobby'){G.pn=CATS.filter(c=>G.cats.includes(c)).reduce((s,c)=>s+(pool[c]||[]).length,0);v.pn=G.pn}return v}
+function bc(){V=snap(me);conns.forEach(c=>c.open&&c.send({t:'s',d:snap(c.pname)}));draw()}
+const send=d=>host?act(d):(hc&&hc.open&&hc.send({t:'act',d}));
+function netHost(){code=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');peer=new Peer('tugafeud-'+code.toLowerCase());
+ peer.on('open',()=>{if(!G){mkHost();bc()}});peer.on('disconnected',()=>{try{peer.reconnect()}catch(x){}});peer.on('error',er=>{if(er.type=='unavailable-id')return netHost();$('#sm').textContent='Erro de rede: '+er.type});
+ peer.on('connection',c=>{conns.push(c);
+  c.on('data',m=>{if(m.t=='act'){if(m.d&&m.d.k=='join')c.pname=String(m.d.n||'').slice(0,20);act(m.d,true)}if(m.t=='stt')api.stt(m.buf).then(r=>c.send({t:'stt',id:m.id,text:r.ok?r.text:''}))});c.on('close',()=>conns=conns.filter(x=>x!=c))})}
+function netJoin(){peer=new Peer();peer.on('error',er=>{$('#sm').textContent='Erro de rede: '+er.type});
+ peer.on('open',()=>{hc=peer.connect('tugafeud-'+code.toLowerCase(),{reliable:true});hc.on('open',()=>hc.send({t:'act',d:{k:'join',n:me}}));
+  hc.on('data',m=>{if(m.t=='s'){const j=m.d.ph=='lobby'?JSON.stringify(m.d):'';if(j&&j==lastJ)return;lastJ=j;V=m.d;draw()}if(m.t=='stt'&&pend[m.id]){pend[m.id](m.text);delete pend[m.id]}});
+  hc.on('close',()=>{$('#app').insertAdjacentHTML('afterbegin','<div class="card msg">Ligação perdida.</div>')});setTimeout(()=>{if(!V)$('#sm').textContent='Sala não encontrada.'},8000)})}
+function mkHost(){G={ph:'lobby',teams:[{n:'Equipa A',s:0,p:[me]},{n:'Equipa B',s:0,p:[]}],cats:[...CATS],local:[],rd:0,msg:'',strikes:0,bank:0};host=true;G.cats.forEach(c=>(pool[c]||[]).length<8&&fill(c))}
+/* ---------- lógica do jogo (só o anfitrião) ---------- */
+const rev=i=>{const a=G.q.a[i];if(a&&!a.r){a.r=1;G.bank+=a.p}};
+const setCur=()=>{const p=G.teams[G.ctrl].p;G.cur=p[G.tn%p.length]};
+const pair=()=>G.teams.map(t=>t.p[((G.rd-1)+G.fj)%t.p.length]);
+const X=n=>{G.x={n,id:Date.now()}};
+const arm=(n,st)=>{G.cur=n;G.typed=false;G.dl={s:st?Date.now()+5000:0,e:Date.now()+(st?12000:15000)}};
+async function nextRound(){G.rd++;if(G.rd>4)return startFm();G.mult=[1,1,2,3][G.rd-1];G.ph='load';G.msg='A preparar a pergunta…';G.strikes=0;G.dl=null;G.cur=null;bc();
+ try{const c=G.cats[Math.random()*G.cats.length|0];G.q=await takeQ(c);G.cat=G.q.cat}catch(x){G.msg=aiErr(x);G.ph='err';G.rd--;return bc()}
+ G.bank=0;G.fj=0;G.fo=pair();G.fb={stage:0};G.ph='fo';G.msg='FACE A FACE! Carreguem no botão vermelho!';bc()}
+function foDone(i){const F=G.fb;
+ if(F.stage==1){F.ia=i;if(i>=0)rev(i);if(i==0)return foEnd();const b=G.fo.find(n=>n!=F.a);F.stage=2;arm(b,true);G.msg=(i>=0?`✔ ${G.q.a[i].t}! `:'✘ Não está no quadro. ')+`${b} pode fazer melhor!`;return bc()}
+ F.ib=i;if(i>=0)rev(i);foEnd()}
+function foEnd(){const F=G.fb,a=F.a,b=G.fo.find(n=>n!=a),ia=F.ia,ib=F.stage==2?F.ib:-1;let w=null;if(ia>=0&&(ib<0||ia<=ib))w=a;else if(ib>=0)w=b;
+ G.dl=null;G.cur=null;if(!w){G.fj++;if(G.fj>=6){G.msg='😬 Ninguém acertou! Vamos tentar outra pergunta…';G.ph='load';bc();G.rd--;setTimeout(nextRound,2500);return}G.fo=pair();G.fb={stage:1,a:G.fo[0]};arm(G.fo[0],true);G.msg=`😬 Ninguém acertou! Agora tentam ${G.fo[0]} e ${G.fo[1]}.`;return bc()}
+ G.ctrl=G.teams.findIndex(t=>t.p.includes(w));G.tn=0;G.ph='dec';G.msg=`${G.teams[G.ctrl].n} ganha o controlo! Jogar ou passar?`;bc()}
+function endRound(w,m){G.q.a.forEach(a=>{if(!a.r)a.r=2});G.dl=null;G.cur=null;G.teams[w].s+=G.bank*G.mult;G.ph='rev';G.msg=`${m} ${G.teams[w].n} fica com ${G.bank*G.mult} pontos!`;bc()}
+function playRes(i,t){const ok=i>=0&&!G.q.a[i].r;
+ if(ok){rev(i);if(G.q.a.every(a=>a.r))return endRound(G.ctrl,'Quadro completo!');G.tn++;setCur();arm(G.cur);G.msg='✔ '+G.q.a[i].t}
+ else{G.strikes++;X(G.strikes);G.msg=t?`✘ "${t}" não está no quadro`:'✘ Tempo esgotado!';
+  if(G.strikes>=3){G.ph='steal';G.msg='3 STRIKES! A outra equipa pode roubar!';const p=G.teams[1-G.ctrl].p;arm(p[(G.rd-1)%p.length])}else{G.tn++;setCur();arm(G.cur)}}
+ bc()}
+function stealRes(i){const ok=i>=0&&!G.q.a[i].r;if(ok)rev(i);else X(1);endRound(ok?1-G.ctrl:G.ctrl,ok?'ROUBOU!':'Falhou o roubo.')}
+function route(i,t){const ph=G.ph;if(ph=='fo')return foDone(i);if(ph=='play')return playRes(i,t);if(ph=='steal')return stealRes(i)}
+function timeout(){G.dl=null;route(-1,'')}
+async function act(d,remote){if(!host||!d)return;d.n=String(d.n||'').slice(0,20);const F=G.fm;
+ if(d.k=='join'){if(d.n&&!G.teams.some(t=>t.p.includes(d.n)))G.teams[G.teams[0].p.length<=G.teams[1].p.length?0:1].p.push(d.n);return bc()}
+ if(d.k=='tn'){const t=G.teams.find(t=>t.p.includes(d.n));if(t){t.n=String(d.v||'').slice(0,18).trim()||t.n;bc()}return}
+ if((d.k=='fpick'||d.k=='fconf')&&G.ph=='fmpick'){const T=G.teams[G.fm.t];if(!T.p.includes(d.n)&&!(!remote&&d.n=='*'))return;const P=G.fm.pick;
+  if(d.k=='fpick'){if(!T.p.includes(d.v))return;const i=P.indexOf(d.v);if(i>=0)P.splice(i,1);else if(P.length<2)P.push(d.v);return bc()}
+  if(P.length==2)fmStart([...P]);return}
+ if(d.k=='fmskip'&&!remote&&G.ph=='fm'&&G.fm&&!G.fm.busy){fmFinish();return bc()}
+ if(d.k=='dec'&&G.ph=='dec'){if(!G.teams[G.ctrl].p.includes(d.n))return;if(d.v=='pass')G.ctrl=1-G.ctrl;G.ph='play';G.tn=0;setCur();arm(G.cur);G.msg=`${G.teams[G.ctrl].n} joga!`;return bc()}
+ if(d.k=='buzz'&&G.ph=='fo'&&G.fb.stage==0&&G.fo.includes(d.n)){G.fb={stage:1,a:d.n};arm(d.n,true);G.msg=`⚡ ${d.n} carregou primeiro!`;return bc()}
+ if(d.k=='typing'&&G.dl&&d.n==G.cur&&!G.typed){G.typed=true;return bc()}
+ if(d.k=='ans'){const t=String(d.t||'').slice(0,60).trim();if(!t||!G.dl||d.n!=G.cur||G.judging||!['fo','play','steal'].includes(G.ph))return;G.dl=null;G.judging=true;bc();const i=await judge(t);G.judging=false;
+  if(i==-2){G.dl={s:0,e:Date.now()+15000};G.typed=true;G.msg='⚠ Não consegui validar a resposta (a IA falhou). Tenta outra vez!';return bc()}
+  return route(i,t)}
+ if(G.ph=='fm'&&F&&!F.busy&&d.n==F.who[F.k]){
+  if(d.k=='fpass')return fmPush('',-1);
+  if(d.k=='fa'){const t=String(d.t||'').slice(0,50).trim();if(!t)return;F.busy=1;bc();const q=F.qs[F.qi];let m=localMatch(t,q.a);if(m<0){try{m=await aiMatch(q,t)}catch(x){F.busy=0;F.rej={qi:F.qi,id:Date.now(),ai:1};return bc()}}F.busy=0;
+   if(G.ph!='fm'||F.qi>=5)return;if(F.k==1&&m>=0&&F.res[0].mi[F.qi]==m){F.rej={qi:F.qi,id:Date.now()};return bc()}return fmPush(t,m)}}}
+async function startFm(){const w=G.teams[0].s>=G.teams[1].s?0:1,T=G.teams[w];G.ph='load';G.msg='FAST MONEY! A preparar 5 perguntas…';G.dl=null;bc();
+ const qs=[];try{for(let i=0;i<5;i++){const st=G.cats.filter(c=>(pool[c]||[]).length),L=st.length?st:G.cats;qs.push(await takeQ(L[Math.random()*L.length|0]))}}catch(x){G.ph='err';G.rd=4;G.msg=aiErr(x);return bc()}
+ G.fm={t:w,qs,who:[],pick:[],k:0,qi:0,res:[],tot:0,need:0,st:-1,dl:0};G.msg='';
+ if(T.p.length>2){G.ph='fmpick';G.msg=`${T.n} ganhou! Escolham os 2 jogadores do Fast Money.`;return bc()}
+ fmStart(T.p.slice(0,2))}
+function fmStart(who){const F=G.fm;F.who=who;F.need=who.length>1?200:100;F.res=[];F.tot=0;G.msg='';fmBegin(0);bc()}
+function fmBegin(k){const F=G.fm;G.ph='fm';F.k=k;F.qi=0;F.rej=null;F.dl=0;F.st=-1;F.res[k]={n:F.who[k],a:[],mi:[],p:[]}}
+function fmPush(t,m){const F=G.fm,r=F.res[F.k],pt=m>=0?F.qs[F.qi].a[m].p:0;r.a[F.qi]=t;r.mi[F.qi]=m;r.p[F.qi]=pt;F.tot+=pt;F.qi++;F.rej=null;if(F.qi==1&&!F.dl)F.dl=Date.now()+45000;if(F.qi>=5)fmFinish();bc()}
+function fmFinish(){const F=G.fm,r=F.res[F.k];while(r.a.length<5){r.a.push('');r.mi.push(-1);r.p.push(0)}
+ F.dl=0;G.ph='fmrev';F.st=0;clearInterval(revT);const tn=G.teams[F.t].n;
+ revT=setInterval(()=>{F.st++;if(F.st>=12){clearInterval(revT);if(F.k+1<F.who.length)fmBegin(F.k+1);else{G.ph='end';F.st=99;G.msg=F.tot>=F.need?`🏆 ${tn} fez ${F.tot} pontos e GANHOU o Fast Money!`:`${tn} fez ${F.tot} pontos. Faltou chegar aos ${F.need}!`}}bc()},1700)}
+setInterval(()=>{if(!host||!G)return;const n=Date.now();
+ if(G.dl&&!G.judging&&['fo','play','steal'].includes(G.ph)&&(n>G.dl.e||(G.dl.s&&!G.typed&&n>G.dl.s)))timeout();
+ const F=G.fm;if(G.ph=='fm'&&F&&F.dl&&!F.busy&&n>F.dl){fmFinish();bc()}},250);
+setInterval(()=>{if(host&&G)conns.forEach(c=>c.open&&c.send({t:'s',d:snap(c.pname)}))},5000);
+/* ---------- interface ---------- */
+const cdBox=v=>v.rem&&!v.judging?`<div class="cd" id="cd">${Math.max(0,Math.ceil((v.rem.s&&!v.typed&&v.ph!='fm'?v.rem.s:v.rem.e)/1000))}s</div>`:'';
+function board(v){return `<div class="board">`+Array.from({length:8},(_,i)=>{const a=v.q.a[i];return a?(a.r?`<div class="sl on"><b>${e(a.t)}</b><i>${a.p}</i></div>`:`<div class="sl"><span>${i+1}</span></div>`):`<div class="sl o"></div>`}).join('')+`</div><div class="x">${[0,1,2].map(i=>i<v.strikes?'<b>X</b>':'<span>X</span>').join('')}</div>`}
+function form(v,L){if(v.judging)return `<div class="wait">🔎 A validar a resposta…</div>`;const E=L.filter(canAns);
+ if(!E.length)return `<div class="wait">⏳ À espera de ${L.map(e).join(' e ')}…</div>`;
+ const w=E.length>1?`<select id="who">${E.map(n=>`<option ${n==me?'selected':''}>${e(n)}</option>`).join('')}</select>`:`<input type="hidden" id="who" value="${e(E[0])}">`;
+ const t=E.length>1?'Escolhe quem responde':v.ph=='fo'?'⚡ Responde já!':E[0]==me?'🎤 É a tua vez!':`Vez de ${e(E[0])} (joga neste PC)`;
+ return `<div class="turn">${t}</div><div class="row">${w}<input data-k="ans" id="ans" placeholder="Escreve a resposta e carrega Enter…" maxlength="60" autocomplete="off"><button data-a="ans">Responder</button>${ST.stt?'<button class="b2" data-a="mic">🎤</button>':''}</div>`}
+function fmGrid(v){const F=v.fm,st=F.st,rows=v.ph=='fm'?F.qi+1:5,R=F.res.map((r,pi)=>r?{r,pi}:null).filter(Boolean);
+ const cell=(r,pi,k)=>{const cur=v.ph=='fmrev'&&pi==F.k&&(st==2*k||st==2*k+1),a=r.a[k],p=r.p[k];return `<div class="${cur?'cur':''}">${a===null?(cur?'…':''):e(a)||'—'}</div><div class="p ${p===0?'z':''}">${p===null?'':p}</div>`};
+ const tot=R.reduce((s,{r})=>s+r.p.reduce((a,b)=>a+(b||0),0),0);
+ return `<div class="card"><div class="fg" style="grid-template-columns:1.4fr ${R.map(()=>'1fr 54px').join(' ')}"><div class="h"></div>${R.map(({r})=>`<div class="h">${e(r.n)}</div><div class="h">PTS</div>`).join('')}`+F.qs.slice(0,rows).map((q,k)=>`<div style="font-size:15px">${e(q.q)}</div>${R.map(({r,pi})=>cell(r,pi,k)).join('')}`).join('')+`</div><div class="bank" style="text-align:center;margin-top:12px">TOTAL: ${tot} / ${F.need}</div></div>`}
+function body(v){
+ if(v.ph=='lobby')return `<div class="card"><div class="codebar"><span>Código da sala</span><b>${e(code)}</b>${host?'<button class="b2" data-a="copy">Copiar</button>':''}</div><div class="teams">${v.teams.map((t,i)=>`<div class="t">${(host||t.p.includes(me))?`<input data-k="t${i}" data-a2="tn${i}" value="${e(t.n)}" style="width:100%;text-align:center;font-weight:700" title="Muda o nome da equipa e carrega Enter">`:`<div class="n">${e(t.n)}</div>`}${t.p.map(p=>`<div class="pl">${e(p)}${(v.local||[]).includes(p)?' <small>(neste PC)</small>':''} ${host?`<button class="s" data-a="mv" data-n="${e(p)}">mudar de equipa</button>`:''}</div>`).join('')}</div>`).join('')}</div>
+ ${host?`<div class="sec">Categorias</div><div class="chips">${CATS.map(c=>`<span style="display:inline-flex;align-items:center;gap:4px"><label class="chip ${v.cats.includes(c)?'on':''}"><input type="checkbox" data-a="cat" data-n="${e(c)}" ${v.cats.includes(c)?'checked':''}>${e(c)}</label>${CUSTOM.some(x=>x.n==c)?`<button class="s" data-a="delcat" data-n="${e(c)}" title="Apagar categoria">✕</button>`:''}</span>`).join('')}</div>
+ <div class="sec">Criar categoria <small style="font-weight:400;opacity:.7">(fica guardada neste PC)</small></div><div class="row" style="margin-top:0"><input data-k="cn" id="cn" placeholder="Nome (ex.: Futebol)" maxlength="24"><input data-k="ct" id="ct" placeholder="Tema para a IA (opcional)" maxlength="120"><button class="b2" data-a="addcat">Criar</button></div>
+ <div class="sec">Jogadores sem PC <small style="font-weight:400;opacity:.7">(jogam no teu ecrã)</small></div><div class="row" style="margin-top:0"><input data-k="np" id="np" placeholder="Nome do jogador" maxlength="16"><button class="b2" data-a="addp">Adicionar</button></div>
+ <div class="msg">Perguntas em reserva: ${v.pn??0}${window.lastErr?' · falha da IA: '+e(window.lastErr):''}</div><button class="big" data-a="start">COMEÇAR O JOGO</button>`:'<div class="wait">⏳ À espera que o anfitrião comece…</div>'}</div>`;
+ if(v.ph=='load')return `<div class="card msg">${e(v.msg)}</div>`;
+ if(v.ph=='err')return `<div class="card msg">${e(v.msg)}${host?'<br><br><button data-a="next">TENTAR DE NOVO</button>':''}</div>`;
+ if(v.ph=='fmpick'){const F=v.fm,T=v.teams[F.t],can=T.p.some(canAns);
+  return `<h2>FAST MONEY · ${e(T.n)}</h2><div class="card"><div class="msg">${e(v.msg)}</div>${can?`<div class="chips" style="justify-content:center">${T.p.map(p=>{const i=F.pick.indexOf(p);return `<button class="${i>=0?'':'b2'}" data-a="fpick" data-n="${e(p)}">${i>=0?(i+1)+'º · ':''}${e(p)}</button>`}).join('')}</div><div class="hint" style="margin:10px">O 1º escolhido joga primeiro. Escolhe 2 jogadores.</div><button class="big" data-a="fconf" ${F.pick.length==2?'':'disabled'}>CONFIRMAR</button>`:'<div class="wait">⏳ À espera que a equipa escolha os 2 jogadores…</div>'}</div>`}
+ if(v.fm&&v.fm.hid)return `<h2>FAST MONEY</h2><div class="card wait">⏳ Prepara-te! O 1º jogador está a jogar e não podes ver as perguntas nem as respostas dele.</div>`;
+ if(v.ph=='fm'){const F=v.fm,cur=F.who[F.k],mine=canAns(cur);
+  return `<h2>FAST MONEY · ${e(v.teams[F.t].n)}</h2><div class="card fm"><div class="wait">${e(cur)} (${F.k+1}º jogador) · pergunta ${F.qi+1} de 5 · objetivo: ${F.need} pontos</div>${v.rem?cdBox(v):'<div class="wait">⏱ O relógio de 45 segundos começa quando for dada a 1ª resposta</div>'}<div class="q">${e(F.qs[F.qi].q)}</div>`+
+  (mine?`<input type="hidden" id="who" value="${e(cur)}">${F.rej&&F.rej.qi==F.qi?`<div class="msg">${F.rej.ai?'⚠ Não consegui validar a resposta. Tenta outra vez!':'✘ Resposta repetida! Escreve outra.'}</div>`:''}${F.busy?'<div class="wait">🔎 A validar…</div>':`<div class="row"><input data-k="ans" id="ans" placeholder="Resposta e Enter…" maxlength="50" autocomplete="off"><button data-a="fa">Responder</button>${ST.stt?'<button class="b2" data-a="mic">🎤</button>':''}<button class="b2" data-a="fpass">Passar</button></div>`}`:`<div class="wait">⏳ ${e(cur)} está a responder…</div>`)+(host?`<div style="text-align:center;margin-top:8px"><button class="s" data-a="fmskip">terminar a vez de ${e(cur)}</button></div>`:'')+`</div>${fmGrid(v)}`}
+ if(v.ph=='fmrev'||v.ph=='end'){const F=v.fm;return `<h2>FAST MONEY · ${e(v.teams[F.t].n)}</h2>${fmGrid(v)}<div class="msg">${e(v.msg)}</div>${v.ph=='end'?`<div class="card"><div class="sec" style="margin-top:0">🥇 As respostas nº 1 eram</div>${F.qs.map(q=>`<div>• ${e(q.q)} → <b>${e(q.top)}</b> (${q.tp})</div>`).join('')}</div>${host?'<button class="big" data-a="again">NOVA PARTIDA</button>':''}`:''}`}
+ let c='';
+ if(v.ph=='fo'){if(v.fb&&v.fb.stage>0)c=cdBox(v)+form(v,[v.cur]);else{const E=v.fo.filter(canAns);c=E.length?`<div class="turn">⚡ Carrega no botão vermelho (ou ESPAÇO) para responderes primeiro!</div><div class="row" style="justify-content:center">${E.map(n=>`<button class="buzz" data-a="buzz" data-n="${e(n)}">${E.length>1?e(n):'BUZZ!'}</button>`).join('')}</div>`:`<div class="wait">⏳ Face a face: ${v.fo.map(e).join(' vs ')}</div>`}}
+ if(v.ph=='play'||v.ph=='steal')c=cdBox(v)+form(v,[v.cur]);
+ if(v.ph=='dec')c=v.teams[v.ctrl].p.some(canAns)?`<div class="row" style="justify-content:center"><button data-a="dec" data-n="play">JOGAR</button><button class="b2" data-a="dec" data-n="pass">PASSAR</button></div>`:`<div class="wait">⏳ ${e(v.teams[v.ctrl].n)} está a decidir…</div>`;
+ if(v.ph=='rev')c=host?`<button class="big" data-a="next">${v.rd>=4?'FAST MONEY ▶':'PRÓXIMA RONDA ▶'}</button>`:'<div class="wait">⏳ À espera do anfitrião…</div>';
+ return `<div class="q">${e(v.q.q)}</div>${board(v)}<div class="msg">${e(v.msg)}</div>${c}`}
+function fx(v){const p=pv;pv=v;if(!p){lastX=v.x?v.x.id:0;return}
+ if(v.x&&v.x.id!=lastX){lastX=v.x.id;const b=$('#bx');b.innerHTML=Array(v.x.n).fill('<span>X</span>').join('');b.className='';void b.offsetWidth;b.className='on';SFX.x();sp(pick(LX))}
+ if(v.q&&p.q&&v.q.q==p.q.q){const nw=v.q.a.filter((a,i)=>a.r==1&&p.q.a[i].r!=1);if(nw.length){SFX.ding();nw.forEach((a,j)=>sp((j?'':pick(LS)+' ')+a.t+'!',{q:j}))}}
+ if(v.q&&v.ph=='fo'&&(!p.q||v.q.q!=p.q.q))sp('Vamos lá! '+v.q.q);
+ if(v.fb&&p.fb&&v.fb.stage>p.fb.stage)SFX.buzz();
+ if(v.ph=='fo'&&p.ph=='fo'&&v.fo&&p.fo&&v.fo[0]!=p.fo[0]&&v.msg)sp(v.msg);
+ if(v.fm&&p.fm&&v.fm.rej&&(!p.fm.rej||v.fm.rej.id!=p.fm.rej.id))SFX.x();
+ if(v.ph!=p.ph){if(v.ph=='fm'||v.ph=='end')SFX.fan();if(v.ph=='rev')SFX.cash();if(['dec','rev'].includes(v.ph)&&v.msg)sp(v.msg,{q:1})}
+ if(v.fm&&!v.fm.hid){
+  if(v.ph=='fm'&&v.fm.qs[v.fm.qi]&&(p.ph!='fm'||!p.fm||p.fm.hid||v.fm.qi!=p.fm.qi||v.fm.k!=p.fm.k))sp(v.fm.qs[v.fm.qi].q);
+  if(v.ph=='fmrev'&&p.fm&&!p.fm.hid&&v.fm.st!=p.fm.st){const st=v.fm.st,r=v.fm.res.find(x=>x&&x.n==v.fm.who[v.fm.k]);
+   if(r){if(st%2==1){const pt=r.p[(st-1)/2];(pt>0?SFX.ding:SFX.x)();sp(pt>0?pt+' pontos!':'Ohhh, nada!')}else if(st<10){SFX.roll();sp(r.a[st/2]||'Nada!',{q:1})}}}}
+ if(v.ph=='end'&&p.ph!='end'&&v.fm)sp(v.msg+' As respostas número um eram: '+v.fm.qs.map(q=>q.top).join(', '),{q:1})}
+function draw(){const v=V;if(!v)return;recv=Date.now();fx(v);
+ const tk=[v.ph,v.cur,v.fb&&v.fb.stage,v.tn,v.strikes,v.rd,v.fm&&v.fm.qi,v.fm&&v.fm.k].join('|'),tc=tk!=turnKey;if(tc){turnKey=tk;typedSent=false}
+ const sv=[...document.querySelectorAll('[data-k]')].map(x=>x.value),ae=document.activeElement,fid=ae?.dataset?.k,fv=ae?.value,fs=ae?.selectionStart,fe=ae?.selectionEnd;
+ const hd=v.ph=='lobby'?'':`<div class="teams">${v.teams.map((t,i)=>`<div class="t ${(v.ctrl===i&&['play','steal','dec','rev'].includes(v.ph))?'on':''}"><div class="n">${e(t.n)}</div><div class="sc">${t.s}</div></div>`).join('')}</div>${v.q&&!['fm','fmrev','end'].includes(v.ph)?`<div class="row" style="justify-content:space-between"><span>Ronda ${v.rd} · ×${v.mult} · ${e(v.cat)}</span><span class="bank">${v.bank*v.mult}</span></div>`:''}`;
+ $('#app').innerHTML=`<div class="logo">TUGA FEUD</div>${hd}${body(v)}`;
+ document.querySelectorAll('[data-k]').forEach((x,i)=>{if(!tc&&sv[i]!=null&&!x.dataset.a2)x.value=sv[i];if(fid&&x.dataset.k==fid){if(x.dataset.a2||!tc)x.value=fv;x.focus();try{x.setSelectionRange(fs,fe)}catch(e){}}});
+ if(tc){const a=$('#ans');if(a)a.focus()}}
+/* ---------- microfone (Whisper via Groq no PC do anfitrião) ---------- */
+function transcribe(buf){if(host)return api.stt(buf).then(r=>{if(!r.ok)toast('Voz: '+r.err);return r.ok?r.text:''});
+ return new Promise(res=>{const id=Math.random();pend[id]=res;hc.send({t:'stt',id,buf});setTimeout(()=>{if(pend[id]){delete pend[id];res('')}},12000)})}
+async function micGo(btn){if(mic){mic.stop();return}
+ try{speechSynthesis.cancel();aStop();const st=await navigator.mediaDevices.getUserMedia({audio:true}),rec=new MediaRecorder(st),ch=[];rec.ondataavailable=ev=>ch.push(ev.data);
+  const fin=new Promise(r=>rec.onstop=r);rec.start();mic={stop:()=>rec.state=='recording'&&rec.stop()};btn.textContent='🔴 a ouvir…';
+  if(V&&V.ph!='fm'&&!typedSent&&$('#who')){typedSent=true;send({k:'typing',n:$('#who').value})}
+  const tm=setTimeout(mic.stop,5000);await fin;clearTimeout(tm);st.getTracks().forEach(t=>t.stop());mic=null;
+  const buf=await new Blob(ch).arrayBuffer();if(buf.byteLength<1500)return;const txt=(await transcribe(buf)).trim();
+  if(txt&&$('#ans')){$('#ans').value=txt.replace(/[.!?]+$/,'');($('[data-a=ans]')||$('[data-a=fa]')).click()}}
+ catch(x){mic=null;toast('Microfone: '+x.message)}}
+/* ---------- eventos ---------- */
+document.addEventListener('change',ev=>{const t=ev.target;
+ if(t.dataset.a2){const i=+t.dataset.a2.slice(2);if(host){G.teams[i].n=t.value.slice(0,18)||'Equipa';bc()}else send({k:'tn',n:me,v:t.value})}
+ if(host&&t.dataset.a=='cat'){const c=t.dataset.n;G.cats=t.checked?[...G.cats,c]:G.cats.filter(x=>x!=c);if(!G.cats.length)G.cats=[c];bc()}});
+document.addEventListener('input',ev=>{if(ev.target.id=='ans'&&!typedSent&&V&&V.ph!='fm'&&$('#who')){typedSent=true;send({k:'typing',n:$('#who').value})}});
+document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key=='Enter'){if(t.id=='ans')($('[data-a=ans]')||$('[data-a=fa]')).click();if(t.id=='np')$('[data-a=addp]').click();if(t.dataset&&t.dataset.a2)t.blur()}
+ if(ev.key==' '&&!/INPUT|SELECT|TEXTAREA/.test(t.tagName)){const b=$('[data-a=buzz]');if(b){ev.preventDefault();b.click()}}});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id=='vvol'){ST.vol=t.value/100;lab();if(au)au.volume=ST.vol}if(t.id=='vsfx'){ST.sfx=t.value/100;lab()}if(t.id=='vsel')ST.voice=t.value});
+document.addEventListener('change',ev=>{if(ev.target.id=='vsfx')SFX.ding();if(ev.target.id=='vsel')sp('Olá, bora ao Tuga Feud!',{force:1})});
+async function saveCfg(){const old=(await api.get('settings'))||{},s={...old,groq:$('#k1').value.trim(),gemini:$('#k2').value.trim(),groqModel:$('#m1').value.trim(),geminiModel:$('#m2').value.trim(),tts:$('#tts').checked,stt:$('#stt').checked,voice:$('#vsel').value,vol:$('#vvol').value/100,sfx:$('#vsfx').value/100};await api.set('settings',s);ST.tts=s.tts;ST.stt=s.stt;ST.voice=s.voice;ST.vol=s.vol;ST.sfx=s.sfx;if(V)draw()}
+document.addEventListener('click',async ev=>{AC.resume();const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=b.dataset.n;
+ if(a=='cfg'){const s=(await api.get('settings'))||{};$('#k1').value=s.groq||'';$('#k2').value=s.gemini||'';$('#m1').value=s.groqModel||'';$('#m2').value=s.geminiModel||'';$('#tts').checked=s.tts!==false;$('#stt').checked=!!s.stt;ST.voice=s.voice||'';ST.vol=s.vol??1;ST.sfx=s.sfx??1;fillVoices();$('#vvol').value=ST.vol*100;$('#vsfx').value=ST.sfx*100;lab();$('#sm2').textContent='';$('#set').style.display='flex'}
+ if(a=='closecfg')$('#set').style.display='none';
+ if(a=='sv'){await saveCfg();$('#set').style.display='none'}
+ if(a=='test'){await saveCfg();$('#sm2').textContent='A testar…';try{const r=await ai('Responde só JSON {"ok":true}',{quick:true});$('#sm2').textContent=r.ok?'IA a funcionar ✔':'Resposta estranha'}catch(x){$('#sm2').textContent='Falhou: '+x.message}}
+ if(a=='new'||a=='join'){me=$('#nm').value.trim();if(!me)return $('#sm').textContent='Escreve o teu nome.';
+  if(a=='new'){pool=(await api.get('pool'))||{};used=(await api.get('used'))||[];await loadCats();netHost();$('#sm').textContent='A criar sala…'}
+  else{code=$('#cd').value.trim().toUpperCase();if(!code)return $('#sm').textContent='Mete o código.';netJoin();$('#sm').textContent='A ligar…'}return}
+ if(a=='copy')navigator.clipboard.writeText(code);
+ if(a=='updchk')checkUpd(true);
+ if(a=='updno')$('#upd').style.display='none';
+ if(a=='updgo'){showUpd('⏳ A descarregar a nova versão… não feches o jogo.');const r=await api.upd.install({url:UP.url,asset:UP.asset});
+  if(!r.ok)showUpd('⚠ Falhou a atualização: '+e(r.err)+' <button data-a="updno">Fechar</button>');
+  else if(r.mode=='manual')showUpd('✔ Descarregado para '+e(r.file)+'. Fecha o jogo e abre a versão nova. <button data-a="updno">Fechar</button>');
+  else if(r.mode=='browser')showUpd('Abri a página da versão nova no browser. <button data-a="updno">Fechar</button>');
+  else showUpd('✔ A reiniciar com a versão nova…')}
+ if(a=='vtest')sp('Olá, bora ao Tuga Feud!',{force:1});
+ if(a=='addcat'){const nm=$('#cn').value.trim().slice(0,24),tip=$('#ct').value.trim().slice(0,120);if(!nm)return;if(CATS.some(c=>c.toLowerCase()==nm.toLowerCase()))return alert('Já existe uma categoria com esse nome.');
+  CUSTOM.push({n:nm,tip});CATS.push(nm);TIP[nm]=tip||('perguntas sobre '+nm);G.cats.push(nm);await api.set('cats',CUSTOM);fill(nm);bc()}
+ if(a=='delcat'){CUSTOM=CUSTOM.filter(c=>c.n!=n);CATS=CATS.filter(c=>c!=n);G.cats=G.cats.filter(c=>c!=n);if(!G.cats.length)G.cats=[BASE[0]];delete pool[n];await api.set('cats',CUSTOM);saveStore();bc()}
+ if(a=='mv'){const t=G.teams.findIndex(x=>x.p.includes(n));G.teams[t].p=G.teams[t].p.filter(x=>x!=n);G.teams[1-t].p.push(n);bc()}
+ if(a=='addp'){const nm=$('#np').value.trim().slice(0,16);if(nm&&!G.teams.some(t=>t.p.includes(nm))){G.teams[G.teams[0].p.length<=G.teams[1].p.length?0:1].p.push(nm);G.local.push(nm);bc()}}
+ if(a=='start'){if(G.teams.some(t=>!t.p.length))return alert('Cada equipa precisa de pelo menos 1 jogador.');const s=await api.get('settings');if(!s||(!s.groq&&!s.gemini))return alert('Configura uma chave de IA no botão ⚙ (canto superior direito).');G.rd=0;nextRound()}
+ if(a=='buzz')send({k:'buzz',n});
+ if(a=='ans'){const t=$('#ans').value;$('#ans').value='';send({k:'ans',n:$('#who').value,t})}
+ if(a=='fa'){const t=$('#ans').value;$('#ans').value='';send({k:'fa',n:$('#who').value,t})}
+ if(a=='fpass')send({k:'fpass',n:$('#who').value});
+ if(a=='mic')micGo(b);
+ if(a=='fpick')send({k:'fpick',n:V.teams[V.fm.t].p.find(canAns)||'*',v:n});
+ if(a=='fconf')send({k:'fconf',n:V.teams[V.fm.t].p.find(canAns)||'*'});
+ if(a=='fmskip')send({k:'fmskip',n:me});
+ if(a=='dec')send({k:'dec',n:V.teams[V.ctrl].p.find(canAns)||me,v:n});
+ if(a=='next'&&host){if(G.ph=='err'&&G.rd>=4)startFm();else nextRound()}
+ if(a=='again'&&host){G.teams.forEach(t=>t.s=0);G.rd=0;G.ph='lobby';G.fm=null;G.q=null;G.x=null;G.fb=null;bc()}});
+setInterval(()=>{const c=$('#cd');if(!c||!V||!V.rem||V.judging)return;const dt=Date.now()-recv,wait=V.rem.s&&!V.typed&&V.ph!='fm',sec=Math.max(0,Math.ceil(((wait?V.rem.s:V.rem.e)-dt)/1000));c.textContent=(wait?'🏃 Começa a responder: ':'')+sec+'s';c.className='cd'+(sec<=3?' lo':'')},200);
+let UP=null;
+function showUpd(h){const b=$('#upd');b.style.display='block';b.innerHTML=h||`🔔 Nova versão <b>${e(UP.latest)}</b> disponível (tens a ${e(UP.current)}). <button data-a="updgo">Atualizar</button><button data-a="updno">Mais tarde</button>`}
+async function checkUpd(manual){const r=await api.upd.check();
+ if(manual)$('#sm2').textContent=r.off?'Atualizações desligadas: falta indicar o repositório do GitHub no package.json.':!r.ok?'Não consegui verificar: '+r.err:r.newer?'Há uma versão nova: '+r.latest:'Estás na versão mais recente ('+r.current+').';
+ if(r.ok&&r.newer){UP=r;showUpd()}}
+setTimeout(()=>checkUpd(false).catch(()=>{}),2500);
+</script></body></html>
